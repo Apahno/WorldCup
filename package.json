@@ -1,0 +1,23 @@
+{
+  "name": "worldcup",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*",
+    "tooling/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=@worldcup/web",
+    "build": "npm run build --workspace=@worldcup/web",
+    "db:generate": "npm run db:generate --workspace=@worldcup/db",
+    "db:migrate": "npm run db:migrate --workspace=@worldcup/db",
+    "db:seed": "npm run db:seed --workspace=@worldcup/db",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "prettier": "^3.5.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

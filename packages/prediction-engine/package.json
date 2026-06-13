@@ -1,0 +1,18 @@
+{
+  "name": "@worldcup/prediction-engine",
+  "version": "0.0.1",
+  "private": true,
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@worldcup/core": "*"
+  },
+  "devDependencies": {
+    "@worldcup/tsconfig": "*",
+    "typescript": "^5.7.0"
+  }
+}

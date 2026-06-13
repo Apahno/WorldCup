@@ -1,0 +1,170 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ── Team & Tournament ──
+
+model Team {
+  id        String   @id @default(cuid())
+  fifaCode  String   @unique
+  name      String
+  flagUrl   String?
+  group     String?
+  eloRating Float    @default(1500)
+  eloUpdatedAt DateTime @updatedAt
+
+  homeMatches Match[]     @relation("HomeTeam")
+  awayMatches Match[]     @relation("AwayTeam")
+  players     Player[]
+  teamStats   TeamStats?
+  standings   Standing[]
+}
+
+model Player {
+  id       String  @id @default(cuid())
+  teamId   String
+  team     Team    @relation(fields: [teamId], references: [id])
+  name     String
+  position String? // GK, DEF, MID, FWD
+  number   Int?
+}
+
+model TeamStats {
+  id             String @id @default(cuid())
+  teamId         String @unique
+  team           Team   @relation(fields: [teamId], references: [id])
+  matchesPlayed  Int    @default(0)
+  wins           Int    @default(0)
+  draws          Int    @default(0)
+  losses         Int    @default(0)
+  goalsFor       Int    @default(0)
+  goalsAgainst   Int    @default(0)
+  points         Int    @default(0)
+}
+
+// ── Matches ──
+
+model Match {
+  id            String    @id @default(cuid())
+  externalId    Int?      @unique
+  homeTeamId    String
+  awayTeamId    String
+  homeTeam      Team      @relation("HomeTeam", fields: [homeTeamId], references: [id])
+  awayTeam      Team      @relation("AwayTeam", fields: [awayTeamId], references: [id])
+  stage         String    // group, round_of_16, quarter_final, semi_final, third_place, final
+  group         String?
+  matchDate     DateTime
+  stadium       String?
+  status        String    @default("SCHEDULED") // SCHEDULED, LIVE, FINISHED, POSTPONED
+  homeScore     Int?
+  awayScore     Int?
+  homePenalties Int?
+  awayPenalties Int?
+  winner        String?   // HOME, AWAY, DRAW
+
+  predictions   Prediction[]
+  votes         Vote[]
+  userPredictions UserPrediction[]
+}
+
+// ── Predictions ──
+
+model Prediction {
+  id                String   @id @default(cuid())
+  matchId           String
+  match             Match    @relation(fields: [matchId], references: [id])
+  modelType         String   // ML, STATISTICAL, COMMUNITY, ENSEMBLE
+  predictedHomeScore Float
+  predictedAwayScore Float
+  homeWinProb       Float?
+  drawProb          Float?
+  awayWinProb       Float?
+  confidence        Float?
+  methodology       String?
+  features          String?  // JSON blob
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@unique([matchId, modelType])
+}
+
+// ── Vote ──
+
+model Vote {
+  id        String   @id @default(cuid())
+  matchId   String
+  match     Match    @relation(fields: [matchId], references: [id])
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id])
+  sessionId String?
+  voteType  String   // HOME_WIN, DRAW, AWAY_WIN
+  createdAt DateTime @default(now())
+
+  @@unique([matchId, userId])
+  @@unique([matchId, sessionId])
+}
+
+// ── User (future) ──
+
+model User {
+  id           String   @id @default(cuid())
+  username     String   @unique
+  email        String?  @unique
+  passwordHash String?
+  createdAt    DateTime @default(now())
+
+  votes         Vote[]
+  userPredictions UserPrediction[]
+}
+
+model UserPrediction {
+  id                String   @id @default(cuid())
+  userId            String
+  user              User     @relation(fields: [userId], references: [id])
+  matchId           String
+  match             Match    @relation(fields: [matchId], references: [id])
+  predictedHomeScore Int
+  predictedAwayScore Int
+  points            Int?
+  createdAt         DateTime @default(now())
+
+  @@unique([userId, matchId])
+}
+
+// ── Cache ──
+
+model ApiCache {
+  id        String   @id @default(cuid())
+  endpoint  String
+  response  String
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+
+  @@index([endpoint, expiresAt])
+}
+
+// ── Standing ──
+
+model Standing {
+  id           String   @id @default(cuid())
+  group        String
+  position     Int
+  teamId       String
+  team         Team     @relation(fields: [teamId], references: [id])
+  played       Int      @default(0)
+  won          Int      @default(0)
+  drawn        Int      @default(0)
+  lost         Int      @default(0)
+  goalsFor     Int      @default(0)
+  goalsAgainst Int      @default(0)
+  goalDiff     Int      @default(0)
+  points       Int      @default(0)
+  updatedAt    DateTime @updatedAt
+
+  @@unique([group, teamId])
+}
