@@ -1,4 +1,5 @@
 export const SESSION_KEY = 'wc_session_id';
+const NICKNAME_KEY = 'wc_nickname';
 
 export function getSessionId(): string {
   if (typeof window === 'undefined') return '';
@@ -8,4 +9,21 @@ export function getSessionId(): string {
     localStorage.setItem(SESSION_KEY, id);
   }
   return id;
+}
+
+export function getNickname(): string {
+  if (typeof window === 'undefined') return '';
+  return localStorage.getItem(NICKNAME_KEY) ?? '';
+}
+
+export function setNickname(name: string): void {
+  if (typeof window === 'undefined') return;
+  localStorage.setItem(NICKNAME_KEY, name.trim());
+}
+
+export function getDisplayName(): string {
+  const nick = getNickname();
+  if (nick) return nick;
+  const sid = getSessionId();
+  return `游客${sid.slice(-4)}`;
 }

@@ -2,6 +2,7 @@
 
 export type MatchStage =
   | 'group'
+  | 'round_of_32'
   | 'round_of_16'
   | 'quarter_final'
   | 'semi_final'
@@ -200,6 +201,14 @@ export interface PredictionInput {
   awayStats: TeamStats | null;
   stage: MatchStage;
   isNeutralVenue: boolean;
+  // Enrichment data (optional — added by data pipeline)
+  homeFifaRank?: number | null;
+  awayFifaRank?: number | null;
+  homeRecentForm?: string | null;   // e.g. "W W D L W"
+  awayRecentForm?: string | null;
+  homeLast5Goals?: string | null;  // e.g. "8GF 3GA"
+  awayLast5Goals?: string | null;
+  headToHead?: string | null;      // e.g. "3 meetings: teamA 2W 1D 0L"
 }
 
 export interface PredictionOutput {

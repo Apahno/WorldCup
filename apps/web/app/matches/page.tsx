@@ -3,15 +3,17 @@
 import { useState } from 'react';
 import { useMatches } from '@/hooks';
 import { MatchCard } from '@/components/match/MatchCard';
+import { useT } from '@/lib/i18n';
 
 const STAGES = [
-  { value: '', label: '全部' },
-  { value: 'group', label: '小组赛' },
-  { value: 'round_of_16', label: '十六强' },
-  { value: 'quarter_final', label: '四分之一决赛' },
-  { value: 'semi_final', label: '半决赛' },
-  { value: 'third_place', label: '三四名决赛' },
-  { value: 'final', label: '决赛' },
+  { value: '', labelKey: 'matches.all' },
+  { value: 'group', labelKey: 'stage.group' },
+  { value: 'round_of_32', labelKey: 'stage.round_of_32' },
+  { value: 'round_of_16', labelKey: 'stage.round_of_16' },
+  { value: 'quarter_final', labelKey: 'stage.quarter_final' },
+  { value: 'semi_final', labelKey: 'stage.semi_final' },
+  { value: 'third_place', labelKey: 'stage.third_place' },
+  { value: 'final', labelKey: 'stage.final' },
 ];
 
 const GROUPS = ['', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L'];
@@ -19,6 +21,8 @@ const GROUPS = ['', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L'];
 export default function MatchesPage() {
   const [stage, setStage] = useState('');
   const [group, setGroup] = useState('');
+  const { t } = useT();
+
   const params: Record<string, string> = {};
   if (stage) params.stage = stage;
   if (group) params.group = group;
@@ -28,21 +32,18 @@ export default function MatchesPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-4">比赛列表</h1>
+      <h1 className="text-2xl font-bold mb-4">{t('matches.title')}</h1>
 
-      {/* Filters */}
       <div className="flex flex-wrap gap-2 mb-6">
         {STAGES.map((s) => (
           <button
             key={s.value}
             onClick={() => setStage(s.value)}
             className={`px-3 py-1 rounded text-sm ${
-              stage === s.value
-                ? 'bg-primary text-white'
-                : 'bg-surface border border-gray-200 text-text hover:bg-gray-50'
+              stage === s.value ? 'bg-primary text-white' : 'bg-surface border border-gray-200 hover:bg-gray-50'
             }`}
           >
-            {s.label}
+            {t(s.labelKey)}
           </button>
         ))}
       </div>
@@ -54,20 +55,17 @@ export default function MatchesPage() {
               key={g}
               onClick={() => setGroup(g === group ? '' : g)}
               className={`px-3 py-1 rounded text-sm ${
-                group === g
-                  ? 'bg-primary text-white'
-                  : 'bg-surface border border-gray-200 text-text hover:bg-gray-50'
+                group === g ? 'bg-primary text-white' : 'bg-surface border border-gray-200 hover:bg-gray-50'
               }`}
             >
-              Group {g}
+              {t('standings.group', { g })}
             </button>
           ))}
         </div>
       )}
 
-      {/* Match grid */}
       {isLoading ? (
-        <p className="text-text-muted">加载中...</p>
+        <p className="text-text-muted">{t('matches.loading')}</p>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {(matches ?? []).map((m: any) => (

@@ -14,6 +14,7 @@ export const GROUPS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L
 
 export const STAGES: MatchStage[] = [
   'group',
+  'round_of_32',
   'round_of_16',
   'quarter_final',
   'semi_final',
@@ -23,6 +24,7 @@ export const STAGES: MatchStage[] = [
 
 export const STAGE_LABELS: Record<MatchStage, string> = {
   group: '小组赛',
+  round_of_32: '三十二强',
   round_of_16: '十六强',
   quarter_final: '四分之一决赛',
   semi_final: '半决赛',
@@ -30,8 +32,11 @@ export const STAGE_LABELS: Record<MatchStage, string> = {
   final: '决赛',
 };
 
+// ⚠️ PLACEHOLDER DATA — 模拟站位，非真实赛果
 // 48 teams for 2026 World Cup
-// Placeholder teams — update as qualification completes
+// These are FABRICATED groupings with GUESSTIMATED ELO ratings
+// Real team data comes from Football-Data.org API via sync
+// DO NOT use this for actual betting or analysis
 export const TEAMS_2026: Record<string, { name: string; group: string; elo: number }> = {
   USA: { name: '美国', group: 'A', elo: 1780 },
   MEX: { name: '墨西哥', group: 'A', elo: 1820 },
@@ -94,7 +99,8 @@ export const TEAMS_2026: Record<string, { name: string; group: string; elo: numb
   CHN: { name: '中国', group: 'L', elo: 1400 },
 };
 
-// Avg goals per match — used by Poisson model
-export const AVG_GOALS_HOME = 1.53;
-export const AVG_GOALS_AWAY = 1.14;
-export const AVG_GOALS_TOTAL = 2.67;
+// P2-11: World Cup average goals (2018+2022 combined, ~2.6 goals/match)
+// Home bias is weaker in World Cup due to neutral venues
+export const AVG_GOALS_HOME = 1.38;
+export const AVG_GOALS_AWAY = 1.22;
+export const AVG_GOALS_TOTAL = 2.60;

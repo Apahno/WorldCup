@@ -9,8 +9,10 @@ interface SeedMatch {
   stadium: string;
 }
 
+// ⚠️ PLACEHOLDER DATA — 模拟赛程，非真实比赛
 // 48-team format: 12 groups of 4, top 2 + 8 best 3rd advance to round of 32
 // 104 total matches
+// Real match data is synced from Football-Data.org API
 export const MATCH_SCHEDULE: SeedMatch[] = [
   // ===== Group A =====
   { homeTeam: 'USA', awayTeam: 'KSA', stage: 'group', group: 'A', date: '2026-06-11T15:00:00Z', stadium: 'MetLife Stadium, East Rutherford' },

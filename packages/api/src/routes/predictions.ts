@@ -27,8 +27,9 @@ export const getPredictionByType = createHandler({
 });
 
 export const generatePredictions = createHandler({
-  handler: async ({ params }) => {
-    const predictions = await generateAllPredictions(params.id!);
+  handler: async ({ params, query }) => {
+    const force = query?.force === 'true';
+    const predictions = await generateAllPredictions(params.id!, force);
     return { data: predictions as any };
   },
 });

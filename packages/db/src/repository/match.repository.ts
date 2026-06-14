@@ -25,7 +25,7 @@ export const matchRepository = {
     const [matches, total] = await Promise.all([
       prisma.match.findMany({
         where,
-        include: { homeTeam: true, awayTeam: true },
+        include: { homeTeam: true, awayTeam: true, predictions: true },
         orderBy: { matchDate: 'asc' },
         skip: filter.offset ?? 0,
         take: filter.limit ?? 20,

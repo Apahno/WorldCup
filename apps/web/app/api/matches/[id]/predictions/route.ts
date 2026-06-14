@@ -1,5 +1,6 @@
 import { NextRequest } from 'next/server';
 import { predictionRoutes } from '@worldcup/api';
+import { verifyAdmin } from '@/lib/admin-auth';
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -23,12 +24,17 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
 }
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const denied = verifyAdmin(req);
+  if (denied) return denied;
+
   const { id } = await params;
+  const url = new URL(req.url);
+  const force = url.searchParams.get('force') === 'true';
   const ctx = {
     method: 'POST',
     url: req.url,
     params: { id },
-    query: {},
+    query: { force: force ? 'true' : 'false' },
     headers: req.headers,
   };
   return predictionRoutes.generatePredictions.run(ctx);

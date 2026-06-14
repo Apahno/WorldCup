@@ -11,11 +11,27 @@ import {
   predictML,
   ensemblePredict,
 } from '@worldcup/prediction-engine';
+import {
+  getTeamForm,
+  getHeadToHead,
+  getFifaRanking,
+} from './enrichment.service';
 
 /**
  * Generate all predictions for a match and persist to DB.
+ * Idempotent: returns existing predictions if all 4 types already exist.
  */
-export async function generateAllPredictions(matchId: string) {
+export async function generateAllPredictions(matchId: string, force = false) {
+  // Idempotency check: skip if all predictions already exist
+  if (!force) {
+    const existing = await predictionRepository.getByMatch(matchId);
+    const types = existing.map(p => p.modelType);
+    const allPresent = ['STATISTICAL', 'ML', 'COMMUNITY', 'ENSEMBLE'].every(t => types.includes(t));
+    if (allPresent) {
+      return existing;
+    }
+  }
+
   const match = await matchRepository.getById(matchId);
   if (!match) throw new Error(`Match ${matchId} not found`);
 
@@ -24,6 +40,23 @@ export async function generateAllPredictions(matchId: string) {
   const homeStats = await teamRepository.getById(homeTeam.id);
   const awayStats = await teamRepository.getById(awayTeam.id);
 
+  // ── Enrichment: FIFA ranking, recent form, H2H ──
+  const [homeForm, awayForm, h2h] = await Promise.all([
+    getTeamForm(homeTeam.id).catch(() => null),
+    getTeamForm(awayTeam.id).catch(() => null),
+    getHeadToHead(homeTeam.id, awayTeam.id).catch(() => null),
+  ]);
+
+  const homeFifaRank = getFifaRanking(homeTeam.fifaCode);
+  const awayFifaRank = getFifaRanking(awayTeam.fifaCode);
+
+  const homeRecentForm = homeForm?.last5.map(f => f.result).join(' ') ?? null;
+  const awayRecentForm = awayForm?.last5.map(f => f.result).join(' ') ?? null;
+
+  const h2hSummary = h2h && h2h.totalMatches > 0
+    ? `${h2h.totalMatches}次交锋: ${homeTeam.name} ${h2h.teamAWins}胜 ${h2h.teamADraws}平, ${awayTeam.name} ${h2h.teamBWins}胜`
+    : null;
+
   const input = {
     homeTeam: homeTeam as unknown as Team,
     awayTeam: awayTeam as unknown as Team,
@@ -31,6 +64,13 @@ export async function generateAllPredictions(matchId: string) {
     awayStats: awayStats?.teamStats as unknown as TeamStats | null,
     stage: match.stage as any,
     isNeutralVenue: true,
+    homeFifaRank,
+    awayFifaRank,
+    homeRecentForm,
+    awayRecentForm,
+    homeLast5Goals: homeForm ? `${homeForm.summary.goalsFor}GF ${homeForm.summary.goalsAgainst}GA` : null,
+    awayLast5Goals: awayForm ? `${awayForm.summary.goalsFor}GF ${awayForm.summary.goalsAgainst}GA` : null,
+    headToHead: h2hSummary,
   };
 
   // 1. Statistical prediction (always available)

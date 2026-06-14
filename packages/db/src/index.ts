@@ -4,4 +4,7 @@ export { teamRepository } from './repository/team.repository';
 export { predictionRepository } from './repository/prediction.repository';
 export { voteRepository } from './repository/vote.repository';
 export { standingRepository, apiCacheRepository } from './repository/standing.repository';
+export { guestRepository, ensureGuestUser, guestUsername } from './repository/guest.repository';
+export { userPredictionRepository } from './repository/user-prediction.repository';
+export { commentRepository } from './repository/comment.repository';
 export type * from '@prisma/client';

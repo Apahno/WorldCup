@@ -12,3 +12,7 @@ export * as standingRoutes from './routes/standings';
 // Services
 export { generateAllPredictions, refreshCommunityPrediction } from './services/prediction.service';
 export { fetchMatches, syncMatchesToDB, rebuildStandings } from './services/data-fetch.service';
+export { getAccuracyReport } from './services/accuracy.service';
+export type { AccuracyReport } from './services/accuracy.service';
+export { getTeamForm, getHeadToHead, getFifaRanking } from './services/enrichment.service';
+export type { TeamForm, HeadToHead } from './services/enrichment.service';

@@ -1,7 +1,37 @@
 {
   "permissions": {
     "allow": [
-      "mcp__plugin_context-mode_context-mode__ctx_search"
+      "mcp__plugin_context-mode_context-mode__ctx_search",
+      "Bash(curl -s http://localhost:3007)",
+      "Bash(grep -oP '\\(?<=>\\)[^<]{2,30}\\(?:预测|Predict|Statistics|统计|投票|Vote|比赛|Match\\)[^<]{0,10}')",
+      "Bash(curl -s http://localhost:3007/matches)",
+      "Bash(grep -oP '\\(?<=>\\)[^<]{2,20}')",
+      "Bash(curl -s http://localhost:3007/predictions)",
+      "Bash(curl -s http://localhost:3007/standings)",
+      "Bash(curl -s http://localhost:3007/teams)",
+      "Bash(node -e ' *)",
+      "Bash(curl -s -X POST http://localhost:3007/api/matches/cmqbr9iz6004pva3wttjhf0a5/predictions)",
+      "Bash(curl -s http://localhost:3007/api/admin/accuracy)",
+      "Bash(curl -s -X POST http://localhost:3008/api/matches/cmqbr9iz6004pva3wttjhf0a5/predictions)",
+      "mcp__plugin_context-mode_context-mode__ctx_execute_file",
+      "mcp__plugin_context-mode_context-mode__ctx_execute",
+      "Bash(npx tsc *)",
+      "Bash(node_modules/.bin/tsc --noEmit)",
+      "Bash(curl -s -X POST http://localhost:3009/api/matches/cmqbr9iz6004pva3wttjhf0a5/predictions)",
+      "Bash(netstat -ano)",
+      "Bash(awk '{print $NF}')",
+      "Bash(taskkill //PID 16064 //F)",
+      "Bash(taskkill //PID 39040 //F)",
+      "Bash(awk '{print $5, $NF}')",
+      "Bash(rm -rf .next)",
+      "Bash(npx next *)",
+      "Bash(curl -s http://localhost:3011)",
+      "Bash(curl -s http://localhost:3011/api/matches/upcoming)",
+      "Bash(curl -s \"http://localhost:3011/api/matches/upcoming\")",
+      "Bash(curl -s -X POST http://localhost:3011/api/matches/__TRACKED_VAR__/predictions)",
+      "Bash(curl -s http://localhost:3011/api/admin/sync)",
+      "Bash(npm run *)",
+      "Bash(rm *)"
     ]
   }
 }

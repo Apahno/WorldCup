@@ -55,7 +55,7 @@ export function calcLambdaAway(input: PoissonInput): number {
 export function poissonScoreMatrix(
   lambdaHome: number,
   lambdaAway: number,
-  maxGoals = 10,
+  maxGoals?: number,
 ): {
   scoreMatrix: number[][];
   homeWinProb: number;
@@ -64,6 +64,10 @@ export function poissonScoreMatrix(
   predictedHomeScore: number;
   predictedAwayScore: number;
 } {
+  // P2-18: Auto-size maxGoals based on lambda to capture 99.9%+ of probability mass
+  const maxLambda = Math.max(lambdaHome, lambdaAway);
+  const size = maxGoals ?? Math.max(10, Math.ceil(maxLambda * 3 + 3));
+
   const matrix: number[][] = [];
   let homeWinProb = 0;
   let drawProb = 0;
@@ -72,9 +76,9 @@ export function poissonScoreMatrix(
   let weightedAway = 0;
   let totalWeight = 0;
 
-  for (let i = 0; i <= maxGoals; i++) {
+  for (let i = 0; i <= size; i++) {
     matrix[i] = [];
-    for (let j = 0; j <= maxGoals; j++) {
+    for (let j = 0; j <= size; j++) {
       const prob = poissonPmf(lambdaHome, i) * poissonPmf(lambdaAway, j);
       matrix[i]![j] = prob;
       totalWeight += prob;
@@ -86,6 +90,11 @@ export function poissonScoreMatrix(
       else if (i === j) drawProb += prob;
       else awayWinProb += prob;
     }
+  }
+
+  // Tail check: if significant probability mass is lost, warn
+  if (totalWeight < 0.99) {
+    console.warn(`[poisson] Tail loss: ${((1 - totalWeight) * 100).toFixed(2)}% beyond ${size} goals (lambda: ${lambdaHome.toFixed(2)}/${lambdaAway.toFixed(2)})`);
   }
 
   return {
